@@ -55,6 +55,11 @@ def run_optimizer(p_total_iteration, p_total_population: int, bounds: dict, prob
             new_velocity = (weight * population[i].Get_Particle_Velocity()) * ((acc_coeff * np.random.uniform(0,1))*(particle_best_agent.position - current_position) ) + ((acc_coeff * np.random.uniform(0,1))*(global_best_agent.position - current_position));
             new_position = current_position + new_velocity;
             population[i].Set_Particle_Velocity(new_velocity);
+            
+            # set the score of the particle
+            population[i].Set_Particle_Position(new_position);
+            population[i].agent_score = problem(population[i].position);
+            
     
         # Now, we assume that solution is required, right? so!
     return best_agent.agent_score, best_agent.position;  
