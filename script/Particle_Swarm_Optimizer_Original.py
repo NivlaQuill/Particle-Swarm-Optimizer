@@ -22,7 +22,7 @@ def Random_Population(bounds, problem, population, i):
     tempAgent.agent_score = problem(tempAgent.position)
     
         # population.append(tempAgent)
-    classParticle = ClassParticle.Particle(p_agent=tempAgent, p_best_agent=tempAgent,p_velocity=np.zeros(len(bounds['lower_bounds'])));
+    classParticle = ClassParticle.Particle(p_agent=tempAgent, p_best_agent=tempAgent, p_velocity=empty_velocity);
     population.append(classParticle)
     
     
@@ -38,7 +38,8 @@ def run_optimizer(p_total_iteration, p_total_population: int, bounds: dict, prob
 
     for t in range(p_total_iteration):
         best_agent = update_best_agents(
-            population, p_total_population, problem, best_agent);
+            population, p_total_population, problem, best_agent
+        );
 
         for i in range(p_total_population):
             temp_position = ClassAgent.Agent(p_agent_id=-1, p_position=np.inf, p_agent_score=np.inf);
@@ -50,15 +51,17 @@ def run_optimizer(p_total_iteration, p_total_population: int, bounds: dict, prob
             
             particle_best_agent = population[i].Get_Particle_Best_Agent();
             global_best_agent = best_agent;
-            velocity = population[i].Get_Particle_Velocity()
-            weightedVelocity = weight * (velocity)
-            new_velocity = (weightedVelocity) * ((acc_coeff * np.random.uniform(0,1))*(particle_best_agent.position - current_position) ) + ((acc_coeff * np.random.uniform(0,1))*(global_best_agent.position - current_position));
-            new_position = current_position + new_velocity;
+            
+            new_velocity = (weight * population[i].Get_Particle_Velocity()) * ((acc_coeff * np.random.uniform(0,1))*(particle_best_agent.position - current_position) ) + ((acc_coeff * np.random.uniform(0,1))*(global_best_agent.position - current_position));
+            new_position = np.clip(current_position + new_velocity, bounds["lower_bounds"], bounds["upper_bounds"]);
             population[i].Set_Particle_Velocity(new_velocity);
             
             # set the score of the particle
+            population[i].Get_Particle_Agent().Set_Agent_Score(problem(population[i].Get_Particle_Agent().position));
+            # cap the min max
             population[i].Get_Particle_Agent().Set_Position(new_position);
-            population[i].Get_Particle_Agent().agent_score = problem(new_position);
+            
+            population[i].agent_score = problem(population[i].Get_Particle_Agent().position);
             
     
         # Now, we assume that solution is required, right? so!
